@@ -18,3 +18,14 @@ Run `bun run typecheck` and `bun run build` to check the project and build the f
 YAPP stores snippets in `projects/<project>/snippets/` and creates the folder when needed. PHP files in a project’s root still open. Saving one writes its updated contents to `snippets/`, where YAPP looks first.
 
 Each project runs snippets in its configured Docker container with Laravel bootstrapped. Intelephense reads the local checkout so you get autocomplete for your app’s models and dependencies as you type.
+
+## Snippet helpers
+
+Every snippet can call these helpers from `helpers.php`.
+
+| Call | Output |
+| --- | --- |
+| `dump_json($value)` | Any JSON-serializable value as formatted JSON. |
+| `dump_json_rows($rows)` | The count and contents of an array. |
+| `dump_preview($rows, 5)` | The total count, the number shown, and the first five entries of an array or Laravel collection. The default is ten entries. |
+| `dump_sql(User::query()->where('id', 42))` | The compiled SQL and bindings for an Eloquent or query builder. The helper leaves the query unexecuted. |

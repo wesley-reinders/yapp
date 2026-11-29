@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "bun --bun vite --configLoader native",
+    "dev": "bun --bun vite --configLoader runner",
     "build": "bun --bun vite build --configLoader native",
     "typecheck": "tsc --noEmit && tsc -p web/tsconfig.json"
   },

@@ -1,6 +1,7 @@
-import { Box, Stack, ThemeIcon, UnstyledButton } from '@mantine/core';
-import { IconCode, IconFiles, IconPlayerPlay, IconSettings } from '@tabler/icons-react';
-import type { RefObject } from 'react';
+import { Box, UnstyledButton } from '@mantine/core';
+import { IconFiles, IconHelpCircle, IconPlayerPlay } from '@tabler/icons-react';
+import { useState, type RefObject } from 'react';
+import { HelperReference } from './helper-reference';
 import classes from './dock.module.css';
 
 interface DockProps {
@@ -13,41 +14,43 @@ interface DockProps {
 }
 
 export function Dock({ canRun, canManage, running, snippetsButton, onRun, onManage }: DockProps) {
+  const [helpOpened, setHelpOpened] = useState(false);
+
   return (
     <Box component="aside" className={classes.dock} aria-label="Playground actions">
-      <Stack align="stretch" gap="sm" h="100%">
-        <ThemeIcon size={36} variant="light" mx="auto" my="xs">
-          <IconCode size={21} stroke={1.7} aria-hidden="true" />
-        </ThemeIcon>
+      <UnstyledButton
+        className={classes.dockAction}
+        data-primary
+        disabled={!canRun}
+        onClick={onRun}
+        aria-label={running ? 'Running snippet' : 'Run snippet'}
+        title="Run snippet"
+      >
+        <IconPlayerPlay size={20} stroke={1.7} aria-hidden="true" />
+        {running ? 'Running' : 'Run'}
+      </UnstyledButton>
 
-        <UnstyledButton
-          className={classes.dockAction}
-          data-primary
-          disabled={!canRun}
-          onClick={onRun}
-          aria-label="Run snippet"
-          title="Run snippet"
-        >
-          <IconPlayerPlay size={20} stroke={1.7} aria-hidden="true" />
-          {running ? 'Running' : 'Play'}
-        </UnstyledButton>
+      <UnstyledButton
+        ref={snippetsButton}
+        className={classes.dockAction}
+        disabled={!canManage}
+        onClick={onManage}
+        aria-haspopup="dialog"
+      >
+        <IconFiles size={20} stroke={1.7} aria-hidden="true" />
+        Snippets
+      </UnstyledButton>
 
-        <UnstyledButton
-          ref={snippetsButton}
-          className={classes.dockAction}
-          disabled={!canManage}
-          onClick={onManage}
-          aria-haspopup="dialog"
-        >
-          <IconFiles size={20} stroke={1.7} aria-hidden="true" />
-          Snippets
-        </UnstyledButton>
+      <UnstyledButton
+        className={classes.dockAction}
+        aria-haspopup="dialog"
+        onClick={() => setHelpOpened(true)}
+      >
+        <IconHelpCircle size={20} stroke={1.7} aria-hidden="true" />
+        Help
+      </UnstyledButton>
 
-        <UnstyledButton className={classes.dockAction} mt="auto" disabled>
-          <IconSettings size={20} stroke={1.7} aria-hidden="true" />
-          Settings
-        </UnstyledButton>
-      </Stack>
+      <HelperReference opened={helpOpened} onClose={() => setHelpOpened(false)} />
     </Box>
   );
 }

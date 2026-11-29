@@ -1,5 +1,6 @@
-import { useEffect, useEffectEvent, useRef, useState } from 'react';
-import { Box, Group, Kbd, NativeSelect, Text, Title } from '@mantine/core';
+import { useEffect, useEffectEvent, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
+import { Group, Kbd, NativeSelect, Text, Title } from '@mantine/core';
+import { IconCode, IconFolder, IconGripVertical } from '@tabler/icons-react';
 import { Dock } from '../components/dock/dock';
 import { EditorPanel } from '../components/panels/editor-panel/editor-panel';
 import { OutputPanel, type Output } from '../components/panels/output-panel/output-panel';
@@ -7,9 +8,12 @@ import { SnippetManager } from '../components/snippet-manager/snippet-manager';
 import { api, snippetKey, type Project, type SnippetSource } from '../lib/api';
 import { monaco } from '../lib/monaco';
 import { readFavorites, sortSnippets, storeFavorites } from '../lib/snippets';
+import { usePhpLanguageServer } from '../lib/use-php-language-server';
 import classes from './app.module.css';
 
 const emptyOutput: Output = { status: 'Ready' };
+const minimumEditorShare = 32;
+const maximumEditorShare = 75;
 
 interface CachedSnippet {
   model: monaco.editor.ITextModel;
@@ -27,6 +31,9 @@ export function App() {
   const [busy, setBusy] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [output, setOutput] = useState<Output>(emptyOutput);
+  const [editorShare, setEditorShare] = useState(60);
+  const workspace = useRef<HTMLElement>(null);
+  const phpStatus = usePhpLanguageServer();
   const operationInProgress = useRef(false);
   const focusAfterManagerClose = useRef<'editor' | 'snippets-button'>('snippets-button');
   const snippetsButton = useRef<HTMLButtonElement>(null);
@@ -355,8 +362,52 @@ export function App() {
     }
   }
 
+  function resizeWorkspace(share: number) {
+    const boundedShare = Math.max(minimumEditorShare, Math.min(maximumEditorShare, Math.round(share)));
+    setEditorShare(boundedShare);
+  }
+
+  function dragDivider(event: PointerEvent<HTMLDivElement>) {
+    if (!event.currentTarget.hasPointerCapture(event.pointerId) || !workspace.current) return;
+
+    const bounds = workspace.current.getBoundingClientRect();
+    const dividerWidth = event.currentTarget.offsetWidth;
+    const editorWidth = event.clientX - bounds.left - dividerWidth / 2;
+    resizeWorkspace(editorWidth / (bounds.width - dividerWidth) * 100);
+  }
+
+  function resizeFromKeyboard(event: KeyboardEvent<HTMLDivElement>) {
+    const sizesByKey: Record<string, number | undefined> = {
+      ArrowLeft: editorShare - 4,
+      ArrowRight: editorShare + 4,
+      Home: minimumEditorShare,
+      End: maximumEditorShare,
+    };
+    const share = sizesByKey[event.key];
+    if (share === undefined) return;
+
+    event.preventDefault();
+    resizeWorkspace(share);
+  }
+
   return (
     <div className={classes.shell}>
+      <Group component="header" className={classes.toolbar} gap="lg" wrap="nowrap">
+        <Title order={1} className={classes.wordmark}>
+          <IconCode size={17} stroke={2.25} aria-hidden="true" />
+          YAPP
+        </Title>
+        <NativeSelect
+          aria-label="Project"
+          leftSection={<IconFolder size={16} aria-hidden="true" />}
+          className={classes.select}
+          value={projectName}
+          data={projectOptions}
+          disabled={busy || !projects.length}
+          onChange={(event) => selectProject(event.currentTarget.value)}
+        />
+      </Group>
+
       <Dock
         canRun={Boolean(activeSnippet) && !busy}
         canManage={Boolean(project) && !busy}
@@ -366,29 +417,14 @@ export function App() {
         onManage={openSnippetManager}
       />
 
-      <Group component="header" className={classes.toolbar} justify="space-between" gap="md">
-        <Title order={1} size="h3">YAPP</Title>
-
-        <Group gap="lg">
-          <Group gap="sm" wrap="nowrap">
-            <Text component="label" htmlFor="project" size="sm" fw={500}>
-              Project
-            </Text>
-            <NativeSelect
-              id="project"
-              className={classes.select}
-              value={projectName}
-              data={projectOptions}
-              disabled={busy || !projects.length}
-              onChange={(event) => selectProject(event.currentTarget.value)}
-            />
-          </Group>
-
-          <Kbd title="Run snippet from the editor">{runShortcut}</Kbd>
-        </Group>
-      </Group>
-
-      <Box component="main" className={classes.workspace}>
+      <main
+        ref={workspace}
+        className={classes.workspace}
+        style={{
+          '--editor-share': `${editorShare}fr`,
+          '--output-share': `${100 - editorShare}fr`,
+        } as CSSProperties}
+      >
         <EditorPanel
           editor={editor}
           model={activeSnippet?.model ?? null}
@@ -401,8 +437,37 @@ export function App() {
           onSave={saveActiveSnippet}
           onRun={runActiveSnippet}
         />
+        <div
+          className={classes.divider}
+          role="separator"
+          aria-label="Resize editor and output"
+          aria-controls="snippet-editor"
+          aria-orientation="vertical"
+          aria-valuemin={minimumEditorShare}
+          aria-valuemax={maximumEditorShare}
+          aria-valuenow={editorShare}
+          aria-valuetext={`Editor ${editorShare}%`}
+          tabIndex={0}
+          onPointerDown={(event) => {
+            if (event.button !== 0) return;
+
+            event.currentTarget.setPointerCapture(event.pointerId);
+          }}
+          onPointerMove={dragDivider}
+          onKeyDown={resizeFromKeyboard}
+        >
+          <IconGripVertical size={16} aria-hidden="true" />
+        </div>
         <OutputPanel output={output} onClear={() => setOutput(emptyOutput)} />
-      </Box>
+      </main>
+
+      <Group component="footer" className={classes.statusBar} justify="space-between" wrap="nowrap" gap="md">
+        <Text size="xs" truncate role="status">{phpStatus}</Text>
+        <Group gap="sm" wrap="nowrap">
+          <Text size="xs" className={classes.shortcutLabel}>Run snippet</Text>
+          <Kbd title="Run snippet from the editor">{runShortcut}</Kbd>
+        </Group>
+      </Group>
 
       {project && (
         <SnippetManager

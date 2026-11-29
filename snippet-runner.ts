@@ -1,11 +1,12 @@
 import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
-import { basename, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const projectsDirectory = fileURLToPath(new URL('./projects/', import.meta.url));
 const bootstrapFile = new URL('./runner.php', import.meta.url);
+const helpersFile = new URL('./helpers.php', import.meta.url);
 
 export function listProjects(): string[] {
   if (!existsSync(projectsDirectory)) return [];
@@ -143,13 +144,17 @@ function readProjectConfig(project: string): Record<string, unknown> {
 
 export function projectIncludePaths(project: string): string[] {
   const { phpSource, phpInclude } = readProjectConfig(project);
-  if (typeof phpSource !== 'string' || !phpSource) return [];
+  // Intelephense searches directories, so include the directory containing helpers.php.
+  const helpersDirectory = dirname(fileURLToPath(helpersFile));
+  if (typeof phpSource !== 'string' || !phpSource) return [helpersDirectory];
 
   const source = resolve(projectsDirectory, project, phpSource);
   const paths = Array.isArray(phpInclude) ? phpInclude : ['app', 'vendor'];
-  return paths.filter((path) => typeof path === 'string')
+  const projectPaths = paths.filter((path) => typeof path === 'string')
     .map((path) => resolve(source, path))
     .filter((path) => existsSync(path));
+
+  return [helpersDirectory, ...projectPaths];
 }
 
 export function runSnippet(project: string, snippet: string, signal?: AbortSignal) {
@@ -161,9 +166,12 @@ export function runSnippet(project: string, snippet: string, signal?: AbortSigna
   }
 
   const bootstrap = readFileSync(bootstrapFile, 'utf8');
-  const snippetBody = snippet.replace(/^\uFEFF?<\?php(?=\s|$)[ \t]*(?:\r?\n)?/i, '');
+  const openingPhpTag = /^\uFEFF?<\?php(?=\s|$)[ \t]*(?:\r?\n)?/i;
+  const helpersBody = readFileSync(helpersFile, 'utf8').replace(openingPhpTag, '');
+  const snippetBody = snippet.replace(openingPhpTag, '');
+
   // Encode the source so the single-line input preserves PHP comments and multiline strings.
-  const source = Buffer.from(`${bootstrap}\n${snippetBody}`).toString('base64');
+  const source = Buffer.from(`${bootstrap}\n${helpersBody}\n${snippetBody}`).toString('base64');
   const input = `<?php eval('?>' . base64_decode('${source}'));`;
 
   return new Promise<{ stdout: string; stderr: string; exitCode: number | null; signal: string | null }>(

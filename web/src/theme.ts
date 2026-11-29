@@ -1,14 +1,14 @@
 import { ActionIcon, Button, createTheme, Modal, NativeSelect, Paper, TextInput, Title } from '@mantine/core';
 
 export const codeColors = {
-  background: '#101f19',
-  foreground: '#e2eee8',
+  background: '#1b2435',
+  foreground: '#eaeafb',
 };
 
 export const theme = createTheme({
   fontFamily: 'Inter, Helvetica, Roboto, Arial, sans-serif',
   headings: { fontFamily: 'Inter, Helvetica, Roboto, Arial, sans-serif' },
-  primaryColor: 'fern',
+  primaryColor: 'iris',
   primaryShade: 8,
   defaultRadius: 'md',
   focusRing: 'auto',
@@ -27,17 +27,17 @@ export const theme = createTheme({
     xl: '3rem',
   },
   colors: {
-    fern: [
-      '#e8f8ee', '#cdf0db', '#a4e4bf', '#80d6a6', '#5bc68a',
-      '#39b373', '#25985d', '#1c8351', '#177546', '#135e39',
+    iris: [
+      '#f2efff', '#e5dfff', '#d6cbff', '#c3b4fa', '#ac99f1',
+      '#967ee8', '#7d65d2', '#6550bb', '#5141a8', '#3d327c',
     ],
     gray: [
-      '#f7faf8', '#eef5f0', '#e3ede6', '#d3e2d8', '#bfcec4',
-      '#a3b6a9', '#809589', '#647c6e', '#40594d', '#253a2f',
+      '#f8f8fd', '#efeff8', '#e5e5f0', '#d6d7e6', '#c4c6d8',
+      '#a4a7bc', '#71758e', '#575c75', '#414760', '#30364c',
     ],
     dark: [
-      codeColors.foreground, '#bacdc1', '#9ab1a4', '#7e988a', '#5b7668',
-      '#3a5549', '#2b4238', '#20352c', '#172a22', codeColors.background,
+      codeColors.foreground, '#d2d3e7', '#b6b8ca', '#9398b0', '#626984',
+      '#3b435c', '#2b2d47', '#242d42', '#20283b', codeColors.background,
     ],
   },
   components: {

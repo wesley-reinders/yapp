@@ -11,11 +11,11 @@ monaco.editor.defineTheme('yapp-dark', {
   colors: {
     'editor.background': codeColors.background,
     'editor.foreground': codeColors.foreground,
-    'editorLineNumber.foreground': '#7e988a',
-    'editor.lineHighlightBackground': '#172a22',
-    'editorIndentGuide.background1': '#2b4238',
-    'editor.selectionBackground': '#285640',
-    'editorCursor.foreground': '#80d6a6',
+    'editorLineNumber.foreground': '#9398b0',
+    'editor.lineHighlightBackground': '#2b2d47',
+    'editorIndentGuide.background1': '#3b435c',
+    'editor.selectionBackground': '#484274',
+    'editorCursor.foreground': '#c3b4fa',
   },
 });
 

@@ -1,38 +1,99 @@
 .shell {
+  --workspace-chrome: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-8));
+  --workspace-rule: light-dark(var(--mantine-color-gray-4), var(--mantine-color-dark-6));
   display: grid;
-  grid-template: auto minmax(0, 1fr) / 5.25rem minmax(0, 1fr);
-  min-height: 28rem;
+  grid-template:
+    "toolbar toolbar" auto
+    "dock workspace" minmax(0, 1fr)
+    "status status" auto
+    / 4.5rem minmax(0, 1fr);
+  min-height: 24rem;
   height: 100dvh;
-  background: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-8));
+  background: var(--workspace-chrome);
 }
 
 .toolbar {
-  min-height: 4rem;
-  padding: var(--mantine-spacing-sm) var(--mantine-spacing-xl);
-  background: var(--mantine-color-body);
-  border-bottom: 1px solid var(--mantine-color-default-border);
+  grid-area: toolbar;
+  min-height: 3rem;
+  padding: var(--mantine-spacing-sm) var(--mantine-spacing-md);
+  border-block-end: 1px solid var(--workspace-rule);
+}
+
+.wordmark {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-sm);
+  color: var(--mantine-color-iris-text);
+  font-size: 1rem;
+  letter-spacing: 0.04em;
 }
 
 .select {
-  min-width: min(8rem, 27vw);
-  max-width: min(18rem, 34vw);
+  flex: 1;
+  min-width: 0;
+  max-width: 19rem;
 }
 
 .workspace {
+  grid-area: workspace;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, var(--editor-share)) auto minmax(0, var(--output-share));
+  min-width: 0;
   min-height: 0;
-  gap: var(--mantine-spacing-lg);
-  padding: var(--mantine-spacing-lg);
 }
 
-@media (max-width: 760px) {
-  .shell { grid-template-columns: 4.25rem minmax(0, 1fr); min-height: 100dvh; height: auto; }
-  .workspace { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(320px, 55dvh) minmax(240px, 38dvh); }
+.divider {
+  display: grid;
+  place-items: center;
+  width: 0.875rem;
+  color: var(--mantine-color-dimmed);
+  background: var(--workspace-chrome);
+  border-inline: 1px solid var(--workspace-rule);
+  touch-action: none;
+  user-select: none;
+  cursor: col-resize;
 }
 
-@media (max-width: 420px) {
-  .toolbar { padding-inline: var(--mantine-spacing-md); }
-  .toolbar kbd { display: none; }
-  .workspace { padding: var(--mantine-spacing-sm); gap: var(--mantine-spacing-sm); }
+.divider:hover,
+.divider:focus-visible {
+  color: var(--mantine-color-iris-text);
+  background: var(--mantine-primary-color-light);
+}
+
+.divider:focus-visible {
+  outline: 2px solid var(--mantine-color-iris-text);
+  outline-offset: -2px;
+}
+
+.statusBar {
+  grid-area: status;
+  min-height: 2rem;
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-md);
+  border-block-start: 1px solid var(--workspace-rule);
+  color: var(--mantine-color-dimmed);
+}
+
+@media (max-width: 600px) {
+  .shell {
+    grid-template:
+      "toolbar" auto
+      "dock" auto
+      "workspace" minmax(0, 1fr)
+      "status" auto
+      / minmax(0, 1fr);
+    height: auto;
+    min-height: 100dvh;
+  }
+
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(17rem, 53dvh) minmax(11rem, 29dvh);
+    row-gap: 1px;
+    background: var(--workspace-rule);
+  }
+
+  .divider,
+  .shortcutLabel {
+    display: none;
+  }
 }

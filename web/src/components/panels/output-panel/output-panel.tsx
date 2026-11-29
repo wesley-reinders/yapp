@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Badge, Box, Button, Group, Paper, Text, Title } from '@mantine/core';
+import { Badge, Box, Button, Group, Text, Title } from '@mantine/core';
 import AnsiToHtml from 'ansi-to-html';
 import { codeColors } from '../../../theme';
 import panelClasses from '../panels.module.css';
@@ -17,7 +17,7 @@ interface OutputPanelProps {
   onClear: () => void;
 }
 
-const statusColors = { success: 'fern', error: 'red', running: 'yellow' };
+const statusColors = { success: 'green', error: 'red', running: 'yellow' };
 
 export function OutputPanel({ output, onClear }: OutputPanelProps) {
   const outputSurface = useRef<HTMLDivElement>(null);
@@ -42,7 +42,7 @@ export function OutputPanel({ output, onClear }: OutputPanelProps) {
   }
 
   return (
-    <Paper component="section" className={panelClasses.panel} aria-labelledby="output-title">
+    <section className={panelClasses.panel} aria-labelledby="output-title">
       <Group component="header" className={panelClasses.panelHeader} justify="space-between" gap="sm">
         <Title order={2} id="output-title" size="sm">Output</Title>
         <Group gap="sm">
@@ -67,6 +67,6 @@ export function OutputPanel({ output, onClear }: OutputPanelProps) {
           <Text size="sm" c="gray.5">{output.message ?? emptyMessage}</Text>
         )}
       </Box>
-    </Paper>
+    </section>
   );
 }

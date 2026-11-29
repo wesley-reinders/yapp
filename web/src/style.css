@@ -5,5 +5,5 @@ body {
 }
 
 .mantine-focus-auto:focus-visible {
-  outline-color: light-dark(var(--mantine-color-fern-8), var(--mantine-color-fern-3));
+  outline-color: light-dark(var(--mantine-color-iris-8), var(--mantine-color-iris-3));
 }

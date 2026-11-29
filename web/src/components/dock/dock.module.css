@@ -1,18 +1,20 @@
 .dock {
-  grid-row: 1 / -1;
-  padding: var(--mantine-spacing-md) var(--mantine-spacing-sm);
-  background: var(--mantine-color-body);
-  border-right: 1px solid var(--mantine-color-default-border);
+  grid-area: dock;
+  display: grid;
+  align-content: start;
+  gap: var(--mantine-spacing-sm);
+  padding: var(--mantine-spacing-sm);
+  border-inline-end: 1px solid var(--workspace-rule);
 }
 
 .dockAction {
-  display: grid;
-  justify-items: center;
-  align-content: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   gap: var(--mantine-spacing-xs);
-  width: 100%;
-  min-height: 3.625rem;
-  padding-inline: 2px;
+  min-height: 3.125rem;
+  padding-inline: var(--mantine-spacing-xs);
   border-radius: var(--mantine-radius-md);
   color: var(--mantine-color-text);
   font-size: var(--mantine-font-size-xs);
@@ -20,7 +22,7 @@
 }
 
 .dockAction[data-primary] {
-  background: var(--mantine-primary-color-light);
+  background: light-dark(var(--mantine-primary-color-light), #2d2854);
   color: var(--mantine-primary-color-light-color);
 }
 
@@ -33,10 +35,21 @@
 }
 
 .dockAction:disabled {
-  opacity: .55;
+  opacity: 0.55;
   cursor: default;
 }
 
-@media (max-width: 760px) {
-  .dock { position: sticky; top: 0; height: 100dvh; }
+@media (max-width: 600px) {
+  .dock {
+    display: flex;
+    border-inline-end: 0;
+    border-block-end: 1px solid var(--workspace-rule);
+  }
+
+  .dockAction {
+    flex-direction: row;
+    gap: var(--mantine-spacing-sm);
+    min-height: 2rem;
+    padding-inline: var(--mantine-spacing-md);
+  }
 }

@@ -1,9 +1,7 @@
 import { useEffect, useEffectEvent, useRef, type RefObject } from 'react';
-import { Box, Button, Group, NativeSelect, Paper, Text, Title } from '@mantine/core';
-import { IconDeviceFloppy } from '@tabler/icons-react';
+import { Box, Button, Group, NativeSelect, Text, Title } from '@mantine/core';
+import { IconDeviceFloppy, IconFileCode } from '@tabler/icons-react';
 import { monaco } from '../../../lib/monaco';
-import { snippetName } from '../../../lib/snippets';
-import { usePhpLanguageServer } from '../../../lib/use-php-language-server';
 import panelClasses from '../panels.module.css';
 import classes from './editor-panel.module.css';
 
@@ -35,7 +33,6 @@ export function EditorPanel({
   const host = useRef<HTMLDivElement>(null);
   const run = useEffectEvent(onRun);
   const edit = useEffectEvent(onEdit);
-  const phpStatus = usePhpLanguageServer();
 
   useEffect(() => {
     if (!host.current) return;
@@ -74,16 +71,18 @@ export function EditorPanel({
   }, [editor, model]);
 
   const snippetOptions = files.length
-    ? files.map((name) => ({ value: name, label: snippetName(name) }))
+    ? files.map((name) => ({ value: name, label: name }))
     : [{ value: '', label: 'No snippets' }];
 
   return (
-    <Paper component="section" className={panelClasses.panel} aria-labelledby="editor-title">
+    <section id="snippet-editor" className={panelClasses.panel} aria-labelledby="editor-title">
       <Group component="header" className={panelClasses.panelHeader} justify="space-between" gap="sm">
         <Title order={2} id="editor-title" size="sm">Editor</Title>
         <Group gap="sm" wrap="nowrap">
+          {dirty && <Text size="xs" c="dimmed" className={classes.unsaved}>Unsaved</Text>}
           <NativeSelect
             aria-label="Snippet"
+            leftSection={<IconFileCode size={15} aria-hidden="true" />}
             className={classes.select}
             value={file}
             data={snippetOptions}
@@ -104,10 +103,6 @@ export function EditorPanel({
 
       <Box className={classes.editorSurface} ref={host} />
 
-      <Group component="footer" className={classes.panelFooter} justify="space-between" gap="sm">
-        <Text size="xs" c="dimmed">PHP</Text>
-        <Text size="xs" c="dimmed" role="status">{phpStatus}</Text>
-      </Group>
-    </Paper>
+    </section>
   );
 }

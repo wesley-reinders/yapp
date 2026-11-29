@@ -1,16 +1,22 @@
 .select {
-  min-width: min(8rem, 27vw);
-  max-width: min(18rem, 34vw);
-}
-
-.panelFooter {
-  padding: var(--mantine-spacing-sm) var(--mantine-spacing-md);
-  min-height: 2rem;
-  border-top: 1px solid var(--mantine-color-default-border);
+  min-width: min(8rem, 25vw);
+  max-width: min(18rem, 30vw);
 }
 
 .editorSurface {
   min-width: 0;
   min-height: 0;
   background: var(--mantine-color-dark-9);
+}
+
+@media (max-width: 850px) {
+  .unsaved {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .select {
+    max-width: min(18rem, 50vw);
+  }
 }
