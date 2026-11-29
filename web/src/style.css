@@ -1,0 +1,9 @@
+@import '@mantine/core/styles.layer.css';
+
+body {
+  min-width: 300px;
+}
+
+.mantine-focus-auto:focus-visible {
+  outline-color: light-dark(var(--mantine-color-fern-8), var(--mantine-color-fern-3));
+}

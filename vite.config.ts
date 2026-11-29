@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
 import { Server, type IncomingMessage, type ServerResponse } from 'node:http';
 import { createSnippet, deleteSnippet, listProjects, listSnippets, readSnippet, renameSnippet, runSnippet, saveSnippet, snippetFileUri } from './snippet-runner.ts';
@@ -123,7 +124,8 @@ async function handleApi(request: IncomingMessage, response: ServerResponse, url
 export default defineConfig({
   root: fileURLToPath(new URL('./web/', import.meta.url)),
   server: { host, port, cors: false },
-  plugins: [{
+  resolve: { alias: { '@': fileURLToPath(new URL('./web/src/', import.meta.url)) } },
+  plugins: [react(), {
     name: 'snippet-api',
     configureServer(server) {
       if (server.httpServer instanceof Server) attachPhpLanguageServer(server.httpServer, host);

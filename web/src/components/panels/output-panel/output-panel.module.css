@@ -1,0 +1,20 @@
+.outputSurface {
+  min-width: 0;
+  min-height: 0;
+  background: var(--mantine-color-dark-9);
+  overflow: auto;
+  padding: var(--mantine-spacing-lg);
+  color: var(--mantine-color-dark-0);
+}
+
+.outputSurface:focus-visible {
+  outline: 2px solid var(--mantine-color-fern-3);
+  outline-offset: -2px;
+}
+
+.outputSurface pre {
+  margin: 0;
+  font: 0.875rem/1.65 Menlo, Consolas, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

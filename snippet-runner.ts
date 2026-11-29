@@ -8,6 +8,7 @@ const projectsDirectory = fileURLToPath(new URL('./projects/', import.meta.url))
 const bootstrapFile = new URL('./runner.php', import.meta.url);
 
 export function listProjects(): string[] {
+  if (!existsSync(projectsDirectory)) return [];
   return readdirSync(projectsDirectory, { withFileTypes: true })
     .filter((entry) =>
       entry.isDirectory() && existsSync(join(projectsDirectory, entry.name, 'project.json')),
@@ -161,6 +162,9 @@ export function runSnippet(project: string, snippet: string, signal?: AbortSigna
 
   const bootstrap = readFileSync(bootstrapFile, 'utf8');
   const snippetBody = snippet.replace(/^\uFEFF?<\?php(?=\s|$)[ \t]*(?:\r?\n)?/i, '');
+  // Encode the source so the single-line input preserves PHP comments and multiline strings.
+  const source = Buffer.from(`${bootstrap}\n${snippetBody}`).toString('base64');
+  const input = `<?php eval('?>' . base64_decode('${source}'));`;
 
   return new Promise<{ stdout: string; stderr: string; exitCode: number | null; signal: string | null }>(
     (resolve, reject) => {
@@ -181,7 +185,7 @@ export function runSnippet(project: string, snippet: string, signal?: AbortSigna
         resolve({ stdout, stderr, exitCode, signal });
       });
 
-      child.stdin.end(`${bootstrap}\n${snippetBody}`);
+      child.stdin.end(input);
     },
   );
 }

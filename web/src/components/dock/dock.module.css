@@ -1,0 +1,42 @@
+.dock {
+  grid-row: 1 / -1;
+  padding: var(--mantine-spacing-md) var(--mantine-spacing-sm);
+  background: var(--mantine-color-body);
+  border-right: 1px solid var(--mantine-color-default-border);
+}
+
+.dockAction {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--mantine-spacing-xs);
+  width: 100%;
+  min-height: 3.625rem;
+  padding-inline: 2px;
+  border-radius: var(--mantine-radius-md);
+  color: var(--mantine-color-text);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+}
+
+.dockAction[data-primary] {
+  background: var(--mantine-primary-color-light);
+  color: var(--mantine-primary-color-light-color);
+}
+
+.dockAction:hover:enabled {
+  background: var(--mantine-color-default-hover);
+}
+
+.dockAction[data-primary]:hover:enabled {
+  background: var(--mantine-primary-color-light-hover);
+}
+
+.dockAction:disabled {
+  opacity: .55;
+  cursor: default;
+}
+
+@media (max-width: 760px) {
+  .dock { position: sticky; top: 0; height: 100dvh; }
+}
