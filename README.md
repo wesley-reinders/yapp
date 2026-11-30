@@ -13,7 +13,7 @@ bun run dev
 
 Open the local URL printed by Vite. Select a project and use **Snippets** in the dock to create, rename, favorite, or delete snippets. Favorites appear first in the manager and snippet dropdown and are saved in your browser. Use **Save** to write changes to disk. Use **Play** in the dock or press Ctrl+Enter (Command+Enter on macOS) in the editor to run the current contents.
 
-Start a code block with `//` on a line by itself, starting in the first column. Click **Run block** above a block to run it directly, or place the cursor inside it and use the regular Run action. Code above the first marker forms its own block. Each block runs with the snippet’s `use` imports. A snippet without markers runs in full.
+Start a code block with `//?` on a line by itself, starting in the first column. Click **Run block** above a block to run it directly, or place the cursor inside it and use the regular Run action. Code above the first marker forms its own block. Each block runs with the snippet’s `use` imports. A snippet without markers runs in full.
 
 Run `bun run typecheck` and `bun run build` to check the project and build the frontend.
 

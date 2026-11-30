@@ -1,6 +1,6 @@
 import type { monaco } from './monaco';
 
-const blockMarker = /^\/\/[ \t]*$/;
+const blockMarker = /^\/\/\?[ \t]*$/;
 
 export function getSnippetBlockStarts(model: monaco.editor.ITextModel) {
   const starts: number[] = [];
