@@ -1,4 +1,4 @@
-import { Code, Modal, Stack, Text } from '@mantine/core';
+import { Code, Modal, Stack, Text, Title } from '@mantine/core';
 
 const helpers = [
   {
@@ -29,9 +29,16 @@ export function HelperReference({ opened, onClose }: HelperReferenceProps) {
     <Modal
       opened={opened}
       onClose={onClose}
-      title="Snippet helpers"
-      closeButtonProps={{ 'aria-label': 'Close snippet helpers' }}
+      title="Snippet help"
+      closeButtonProps={{ 'aria-label': 'Close snippet help' }}
     >
+      <Title order={3} size="sm" mb="xs">Code blocks</Title>
+      <Text size="sm">
+        Start a block with <Code>//?</Code> on its own line in the first column. Click <strong>Run block</strong> above it,
+        or place the cursor inside the block and use the Run button or shortcut. Each block runs with the snippet’s <Code>use</Code> imports.
+      </Text>
+
+      <Title order={3} size="sm" mt="lg" mb="xs">Helper functions</Title>
       <Text size="sm" c="dimmed">Call these functions in any snippet to inspect values in Output.</Text>
 
       <Stack component="dl" gap="lg" mb={0}>
