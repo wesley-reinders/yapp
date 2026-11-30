@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useRef, type RefObject } from 'react';
 import { Box, Button, Group, NativeSelect, Text, Title } from '@mantine/core';
 import { IconDeviceFloppy, IconFileCode } from '@tabler/icons-react';
 import { monaco } from '../../../lib/monaco';
+import { getSnippetBlockStarts } from '../../../lib/snippet-blocks';
 import panelClasses from '../panels.module.css';
 import classes from './editor-panel.module.css';
 
@@ -15,7 +16,7 @@ interface EditorPanelProps {
   onFileChange: (file: string) => void;
   onEdit: () => void;
   onSave: () => void;
-  onRun: () => void;
+  onRun: (blockLine?: number) => void;
 }
 
 export function EditorPanel({
@@ -54,8 +55,29 @@ export function EditorPanel({
     editor.current = instance;
     const contentListener = instance.onDidChangeModelContent(() => edit());
     instance.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => run());
+    const runBlockCommand = monaco.editor.registerCommand('yapp.runSnippetBlock', (_accessor, model, lineNumber) => {
+      if (instance.getModel() === model) run(lineNumber);
+    });
+    const codeLenses = monaco.languages.registerCodeLensProvider('php', {
+      provideCodeLenses(model) {
+        if (instance.getModel() !== model) return { lenses: [] };
+
+        const lenses = getSnippetBlockStarts(model).map((lineNumber) => ({
+          range: new monaco.Range(lineNumber, 1, lineNumber, 1),
+          command: {
+            id: 'yapp.runSnippetBlock',
+            title: 'Run block',
+            arguments: [model, lineNumber],
+          },
+        }));
+
+        return { lenses };
+      },
+    });
 
     return () => {
+      codeLenses.dispose();
+      runBlockCommand.dispose();
       contentListener.dispose();
       instance.dispose();
       editor.current = null;

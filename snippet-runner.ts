@@ -7,6 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const projectsDirectory = fileURLToPath(new URL('./projects/', import.meta.url));
 const bootstrapFile = new URL('./runner.php', import.meta.url);
 const helpersFile = new URL('./helpers.php', import.meta.url);
+const blockFile = new URL('./snippet-block.php', import.meta.url);
 
 export function listProjects(): string[] {
   if (!existsSync(projectsDirectory)) return [];
@@ -157,7 +158,12 @@ export function projectIncludePaths(project: string): string[] {
   return [helpersDirectory, ...projectPaths];
 }
 
-export function runSnippet(project: string, snippet: string, signal?: AbortSignal) {
+export function runSnippet(
+  project: string,
+  snippet: string,
+  signal?: AbortSignal,
+  range?: { start: number; end: number },
+) {
   const { container } = readProjectConfig(project);
   if (
     typeof container !== 'string' || !/^[a-zA-Z0-9][a-zA-Z0-9_.-]*$/.test(container)
@@ -170,9 +176,29 @@ export function runSnippet(project: string, snippet: string, signal?: AbortSigna
   const helpersBody = readFileSync(helpersFile, 'utf8').replace(openingPhpTag, '');
   const snippetBody = snippet.replace(openingPhpTag, '');
 
-  // Encode the source so the single-line input preserves PHP comments and multiline strings.
-  const source = Buffer.from(`${bootstrap}\n${helpersBody}\n${snippetBody}`).toString('base64');
-  const input = `<?php eval('?>' . base64_decode('${source}'));`;
+  // Base64 preserves PHP comments and multiline strings inside the eval payload.
+  const prelude = `${bootstrap}\n${helpersBody}\n`;
+  let input: string;
+
+  if (range) {
+    const blockCode = readFileSync(blockFile, 'utf8').replace(openingPhpTag, '');
+    const encodedPrelude = Buffer.from(prelude).toString('base64');
+    const encodedSnippet = Buffer.from(snippetBody).toString('base64');
+
+    // Monaco counts UTF-16 code units while PHP's token offsets count bytes.
+    const openingTagLength = snippet.length - snippetBody.length;
+    const start = Buffer.byteLength(snippet.slice(openingTagLength, range.start));
+    const end = Buffer.byteLength(snippet.slice(openingTagLength, range.end));
+    input = `<?php
+${blockCode}
+eval(
+    '?>' . base64_decode('${encodedPrelude}')
+    . yappGetSnippetBlock(base64_decode('${encodedSnippet}'), ${start}, ${end})
+);`;
+  } else {
+    const source = Buffer.from(prelude + snippetBody).toString('base64');
+    input = `<?php eval('?>' . base64_decode('${source}'));`;
+  }
 
   return new Promise<{ stdout: string; stderr: string; exitCode: number | null; signal: string | null }>(
     (resolve, reject) => {

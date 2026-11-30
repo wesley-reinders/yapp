@@ -50,6 +50,6 @@ export const api = {
     write<void>('snippet', 'PUT', { project, file, code }),
   deleteSnippet: (project: string, file: string) =>
     write<void>('snippet', 'DELETE', { project, file }),
-  run: (project: string, code: string) =>
-    write<RunResult>('run', 'POST', { project, code }),
+  run: (project: string, code: string, range?: { start: number; end: number }) =>
+    write<RunResult>('run', 'POST', { project, code, range }),
 };

@@ -23,8 +23,8 @@ export function Dock({ canRun, canManage, running, snippetsButton, onRun, onMana
         data-primary
         disabled={!canRun}
         onClick={onRun}
-        aria-label={running ? 'Running snippet' : 'Run snippet'}
-        title="Run snippet"
+        aria-label={running ? 'Running PHP' : 'Run PHP'}
+        title="Run the current block or snippet"
       >
         <IconPlayerPlay size={20} stroke={1.7} aria-hidden="true" />
         {running ? 'Running' : 'Run'}

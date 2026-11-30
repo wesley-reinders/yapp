@@ -109,9 +109,26 @@ async function handleApi(request: IncomingMessage, response: ServerResponse, url
     if (!('code' in input) || typeof input.code !== 'string') {
       return json(response, 400, { error: invalidInput });
     }
+    let range: { start: number; end: number } | undefined;
+    if ('range' in input) {
+      const submittedRange = input.range;
+      if (typeof submittedRange !== 'object' || submittedRange === null ||
+          !('start' in submittedRange) || !('end' in submittedRange)) {
+        return json(response, 400, { error: 'Provide a valid code block range.' });
+      }
+
+      const { start, end } = submittedRange;
+      if (typeof start !== 'number' || !Number.isInteger(start) || start < 0 ||
+          typeof end !== 'number' || !Number.isInteger(end) || end <= start || end > input.code.length) {
+        return json(response, 400, { error: 'Provide a valid code block range.' });
+      }
+
+      range = { start, end };
+    }
+
     const timeout = AbortSignal.timeout(30_000);
     try {
-      return json(response, 200, await runSnippet(project, input.code, timeout));
+      return json(response, 200, await runSnippet(project, input.code, timeout, range));
     } catch (error) {
       if (timeout.aborted) return json(response, 504, { error: 'The run exceeded 30 seconds.' });
       throw error;

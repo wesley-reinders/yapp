@@ -7,6 +7,7 @@ import { OutputPanel, type Output } from '../components/panels/output-panel/outp
 import { SnippetManager } from '../components/snippet-manager/snippet-manager';
 import { api, snippetKey, type Project, type SnippetSource } from '../lib/api';
 import { monaco } from '../lib/monaco';
+import { getSnippetBlockRange } from '../lib/snippet-blocks';
 import { readFavorites, sortSnippets, storeFavorites } from '../lib/snippets';
 import { usePhpLanguageServer } from '../lib/use-php-language-server';
 import classes from './app.module.css';
@@ -213,14 +214,17 @@ export function App() {
     void runExclusive(() => loadSnippet(projectName, file), 'Load failed');
   }
 
-  function runActiveSnippet() {
+  function runActiveSnippet(blockLine?: number) {
     if (!activeSnippet || managerOpen) return;
 
     void runExclusive(async () => {
       setOutput({ status: 'Running…', tone: 'running', message: 'Waiting for PHP…' });
 
-      const code = activeSnippet.model.getValue();
-      const result = await api.run(projectName, code);
+      const { model } = activeSnippet;
+      const instance = editor.current;
+      const cursor = instance?.getModel() === model ? instance.getPosition() : null;
+      const range = getSnippetBlockRange(model, blockLine ?? cursor?.lineNumber ?? 1);
+      const result = await api.run(projectName, model.getValue(), range);
       const succeeded = result.exitCode === 0;
       const failureStatus = result.signal || `Exit ${result.exitCode}`;
       const outputStreams = [result.stdout.trimEnd(), result.stderr.trimEnd()];
@@ -413,7 +417,7 @@ export function App() {
         canManage={Boolean(project) && !busy}
         running={output.tone === 'running'}
         snippetsButton={snippetsButton}
-        onRun={runActiveSnippet}
+        onRun={() => runActiveSnippet()}
         onManage={openSnippetManager}
       />
 
@@ -464,8 +468,8 @@ export function App() {
       <Group component="footer" className={classes.statusBar} justify="space-between" wrap="nowrap" gap="md">
         <Text size="xs" truncate role="status">{phpStatus}</Text>
         <Group gap="sm" wrap="nowrap">
-          <Text size="xs" className={classes.shortcutLabel}>Run snippet</Text>
-          <Kbd title="Run snippet from the editor">{runShortcut}</Kbd>
+          <Text size="xs" className={classes.shortcutLabel}>Run code</Text>
+          <Kbd title="Run the current block or snippet">{runShortcut}</Kbd>
         </Group>
       </Group>
 
