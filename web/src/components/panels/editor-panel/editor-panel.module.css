@@ -22,8 +22,14 @@
 }
 
 .editorSurface :global(.codelens-decoration > a:has(> .codicon-play)) {
+  padding-inline: var(--mantine-spacing-xs);
+  border-radius: var(--mantine-radius-sm);
   color: var(--mantine-color-green-4);
-  --vscode-editorLink-activeForeground: var(--mantine-color-green-3);
+}
+
+.editorSurface :global(.codelens-decoration > a:has(> .codicon-play):hover) {
+  background-color: var(--mantine-color-green-4);
+  --vscode-editorLink-activeForeground: var(--mantine-color-dark-9);
 }
 
 @media (max-width: 850px) {
