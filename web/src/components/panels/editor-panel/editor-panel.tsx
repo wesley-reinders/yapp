@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, useRef, type RefObject } from 'react';
 import { Box, Button, Group, NativeSelect, Text, Title } from '@mantine/core';
 import { IconDeviceFloppy, IconFileCode } from '@tabler/icons-react';
 import { monaco } from '../../../lib/monaco';
-import { getSnippetBlockStarts } from '../../../lib/snippet-blocks';
+import { getSnippetBlockIndex, getSnippetBlockStarts } from '../../../lib/snippet-blocks';
 import panelClasses from '../panels.module.css';
 import classes from './editor-panel.module.css';
 
@@ -53,7 +53,52 @@ export function EditorPanel({
     });
 
     editor.current = instance;
-    const contentListener = instance.onDidChangeModelContent(() => edit());
+    const blockDecorations = instance.createDecorationsCollection();
+    let decoratedModel: monaco.editor.ITextModel | null = null;
+    let decoratedVersion = 0;
+    let blockStarts: number[] = [];
+    let activeBlockIndex = -1;
+
+    function drawBlocks() {
+      const model = instance.getModel();
+      if (!model) {
+        decoratedModel = null;
+        return;
+      }
+
+      const version = model.getVersionId();
+      const contentChanged = model !== decoratedModel || version !== decoratedVersion;
+      if (contentChanged) {
+        decoratedModel = model;
+        decoratedVersion = version;
+        blockStarts = getSnippetBlockStarts(model);
+      }
+
+      const cursorLine = instance.getPosition()?.lineNumber ?? 1;
+      const blockIndex = getSnippetBlockIndex(blockStarts, cursorLine);
+      if (!contentChanged && blockIndex === activeBlockIndex) return;
+
+      activeBlockIndex = blockIndex;
+      blockDecorations.set(blockStarts.map((firstLine, index) => {
+        const nextBlockStart = blockStarts[index + 1];
+        const lastLine = nextBlockStart ? nextBlockStart - 1 : model.getLineCount();
+        const blockClassName = index === activeBlockIndex
+          ? `${classes.codeBlock} ${classes.activeBlock}`
+          : classes.codeBlock;
+
+        return {
+          range: new monaco.Range(firstLine, 1, lastLine, model.getLineMaxColumn(lastLine)),
+          options: { blockClassName, blockDoesNotCollapse: true, blockPadding: [0, 0, 0, 6] },
+        };
+      }));
+    }
+
+    const cursorListener = instance.onDidChangeCursorPosition(drawBlocks);
+    const modelListener = instance.onDidChangeModel(drawBlocks);
+    const contentListener = instance.onDidChangeModelContent(() => {
+      drawBlocks();
+      edit();
+    });
     instance.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => run());
     const runBlockCommand = monaco.editor.registerCommand('yapp.runSnippetBlock', (_accessor, model, lineNumber) => {
       if (instance.getModel() === model) run(lineNumber);
@@ -66,7 +111,7 @@ export function EditorPanel({
           range: new monaco.Range(lineNumber, 1, lineNumber, 1),
           command: {
             id: 'yapp.runSnippetBlock',
-            title: 'Run block',
+            title: '$(play) Run block',
             arguments: [model, lineNumber],
           },
         }));
@@ -78,6 +123,8 @@ export function EditorPanel({
     return () => {
       codeLenses.dispose();
       runBlockCommand.dispose();
+      cursorListener.dispose();
+      modelListener.dispose();
       contentListener.dispose();
       instance.dispose();
       editor.current = null;

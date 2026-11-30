@@ -15,12 +15,15 @@ export function getSnippetBlockStarts(model: monaco.editor.ITextModel) {
   return starts;
 }
 
+export function getSnippetBlockIndex(starts: number[], lineNumber: number) {
+  const nextBlockIndex = starts.findIndex((start) => start > lineNumber);
+  return nextBlockIndex === -1 ? starts.length - 1 : nextBlockIndex - 1;
+}
+
 export function getSnippetBlockRange(model: monaco.editor.ITextModel, lineNumber: number) {
   const starts = getSnippetBlockStarts(model);
-  if (!starts.length) return;
-
-  const nextBlockIndex = starts.findIndex((start) => start > lineNumber);
-  const blockIndex = nextBlockIndex === -1 ? starts.length - 1 : nextBlockIndex - 1;
+  const blockIndex = getSnippetBlockIndex(starts, lineNumber);
+  if (blockIndex < 0) return;
 
   const start = model.getOffsetAt({ lineNumber: starts[blockIndex], column: 1 });
   const nextBlock = starts[blockIndex + 1];

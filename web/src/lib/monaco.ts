@@ -16,6 +16,7 @@ monaco.editor.defineTheme('yapp-dark', {
     'editorIndentGuide.background1': '#3b435c',
     'editor.selectionBackground': '#484274',
     'editorCursor.foreground': '#c3b4fa',
+    'editorCodeLens.foreground': '#c3b4fa',
   },
 });
 
