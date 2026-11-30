@@ -1,9 +1,8 @@
 import type { monaco } from './monaco';
 
-const blockMarker = /^\/\/ %%(?:[ \t]|$)/;
+const blockMarker = /^\/\/[ \t]*$/;
 
 export function getSnippetBlockStarts(model: monaco.editor.ITextModel) {
-  // Reserve a line beginning with `// %%` for a block marker, with an optional title.
   const starts: number[] = [];
   model.getLinesContent().forEach((line, index) => {
     if (blockMarker.test(line)) starts.push(index + 1);
