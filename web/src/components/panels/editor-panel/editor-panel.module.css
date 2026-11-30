@@ -21,6 +21,11 @@
   background: rgb(150 126 232 / 8%);
 }
 
+.editorSurface :global(.codelens-decoration > a:has(> .codicon-play)) {
+  color: var(--mantine-color-green-4);
+  --vscode-editorLink-activeForeground: var(--mantine-color-green-3);
+}
+
 @media (max-width: 850px) {
   .unsaved {
     display: none;
