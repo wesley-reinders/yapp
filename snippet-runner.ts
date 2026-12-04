@@ -1,13 +1,16 @@
 import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
-import { basename, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const projectsDirectory = fileURLToPath(new URL('./projects/', import.meta.url));
 const bootstrapFile = new URL('./runner.php', import.meta.url);
+const helpersFile = new URL('./helpers.php', import.meta.url);
+const blockFile = new URL('./snippet-block.php', import.meta.url);
 
 export function listProjects(): string[] {
+  if (!existsSync(projectsDirectory)) return [];
   return readdirSync(projectsDirectory, { withFileTypes: true })
     .filter((entry) =>
       entry.isDirectory() && existsSync(join(projectsDirectory, entry.name, 'project.json')),
@@ -142,16 +145,25 @@ function readProjectConfig(project: string): Record<string, unknown> {
 
 export function projectIncludePaths(project: string): string[] {
   const { phpSource, phpInclude } = readProjectConfig(project);
-  if (typeof phpSource !== 'string' || !phpSource) return [];
+  // Intelephense searches directories, so include the directory containing helpers.php.
+  const helpersDirectory = dirname(fileURLToPath(helpersFile));
+  if (typeof phpSource !== 'string' || !phpSource) return [helpersDirectory];
 
   const source = resolve(projectsDirectory, project, phpSource);
   const paths = Array.isArray(phpInclude) ? phpInclude : ['app', 'vendor'];
-  return paths.filter((path) => typeof path === 'string')
+  const projectPaths = paths.filter((path) => typeof path === 'string')
     .map((path) => resolve(source, path))
     .filter((path) => existsSync(path));
+
+  return [helpersDirectory, ...projectPaths];
 }
 
-export function runSnippet(project: string, snippet: string, signal?: AbortSignal) {
+export function runSnippet(
+  project: string,
+  snippet: string,
+  signal?: AbortSignal,
+  range?: { start: number; end: number },
+) {
   const { container } = readProjectConfig(project);
   if (
     typeof container !== 'string' || !/^[a-zA-Z0-9][a-zA-Z0-9_.-]*$/.test(container)
@@ -160,7 +172,33 @@ export function runSnippet(project: string, snippet: string, signal?: AbortSigna
   }
 
   const bootstrap = readFileSync(bootstrapFile, 'utf8');
-  const snippetBody = snippet.replace(/^\uFEFF?<\?php(?=\s|$)[ \t]*(?:\r?\n)?/i, '');
+  const openingPhpTag = /^\uFEFF?<\?php(?=\s|$)[ \t]*(?:\r?\n)?/i;
+  const helpersBody = readFileSync(helpersFile, 'utf8').replace(openingPhpTag, '');
+  const snippetBody = snippet.replace(openingPhpTag, '');
+
+  // Base64 preserves PHP comments and multiline strings inside the eval payload.
+  const prelude = `${bootstrap}\n${helpersBody}\n`;
+  let input: string;
+
+  if (range) {
+    const blockCode = readFileSync(blockFile, 'utf8').replace(openingPhpTag, '');
+    const encodedPrelude = Buffer.from(prelude).toString('base64');
+    const encodedSnippet = Buffer.from(snippetBody).toString('base64');
+
+    // Monaco counts UTF-16 code units while PHP's token offsets count bytes.
+    const openingTagLength = snippet.length - snippetBody.length;
+    const start = Buffer.byteLength(snippet.slice(openingTagLength, range.start));
+    const end = Buffer.byteLength(snippet.slice(openingTagLength, range.end));
+    input = `<?php
+${blockCode}
+eval(
+    '?>' . base64_decode('${encodedPrelude}')
+    . yappGetSnippetBlock(base64_decode('${encodedSnippet}'), ${start}, ${end})
+);`;
+  } else {
+    const source = Buffer.from(prelude + snippetBody).toString('base64');
+    input = `<?php eval('?>' . base64_decode('${source}'));`;
+  }
 
   return new Promise<{ stdout: string; stderr: string; exitCode: number | null; signal: string | null }>(
     (resolve, reject) => {
@@ -181,7 +219,7 @@ export function runSnippet(project: string, snippet: string, signal?: AbortSigna
         resolve({ stdout, stderr, exitCode, signal });
       });
 
-      child.stdin.end(`${bootstrap}\n${snippetBody}`);
+      child.stdin.end(input);
     },
   );
 }

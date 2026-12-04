@@ -1,0 +1,14 @@
+.panel {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.panelHeader {
+  padding: var(--mantine-spacing-sm) var(--mantine-spacing-md);
+  min-height: 2.75rem;
+  background: var(--workspace-chrome);
+  border-block-end: 1px solid var(--workspace-rule);
+}
